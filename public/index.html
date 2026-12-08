@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fbfaf8">
+    <meta name="description" content="Khám phá bộ sưu tập bánh thủ công tại Glu Cake Bánh.">
+    <title>Glu Cake— Bộ sưu tập bánh thủ công</title>
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Glu Cake Bánh - trang chủ">Glu Cake<span>.</span></a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#bo-suu-tap">TRANG CHỦ</a>
+        <a class="active" href="#bo-suu-tap">BỘ SƯU TẬP</a>
+        <a href="#cau-chuyen">CÂU CHUYỆN</a>
+        <a href="#lien-he">LIÊN HỆ</a>
+      </nav>
+      <a class="header-note" href="#lien-he">LÀM BẰNG CẢ TẤM LÒNG <span>↗</span></a>
+    </header>
+
+    <main id="bo-suu-tap">
+      <section class="collection-bar" aria-label="Tìm và lọc bánh">
+        <div class="collection-heading">
+          <!-- <span class="eyebrow">Bộ sưu tập sản phẩm cửa hàng</span> -->
+          <!-- <h1>GLU CAKE<em>0923656195</em></h1> -->
+          <h2>Bộ sưu tập sản phẩm của Glu cake</h2>
+        </div>
+        <form class="search-form" role="search">
+          <label class="sr-only" for="cake-search">Tìm loại bánh</label>
+          <input id="cake-search" name="search" type="search" placeholder="Tìm loại bánh..." autocomplete="off">
+          <button type="submit" aria-label="Tìm kiếm">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          </button>
+        </form>
+      </section>
+
+      <section class="gallery-section" aria-label="Danh mục bánh">
+        <div class="filter-row">
+          <div class="filters" role="group" aria-label="Lọc theo danh mục">
+            <button class="filter-button active" type="button" data-category="all" aria-pressed="true">Tất cả</button>
+            <div class="dynamic-filters" id="category-filters"></div>
+          </div>
+          <div class="collection-controls">
+            <p class="result-count" id="result-count" aria-live="polite"></p>
+            <button class="manage-button" id="manage-button" type="button">Quản lý bộ sưu tập</button>
+            <button class="add-button" id="add-button" type="button" hidden>+ Thêm bánh</button>
+          </div>
+        </div>
+        <p class="management-message" id="management-message" role="status" hidden></p>
+
+        <div class="gallery" id="gallery" aria-live="polite">
+          <div class="gallery-column" data-column="1"></div>
+          <div class="gallery-column" data-column="2"></div>
+          <div class="gallery-column" data-column="3"></div>
+        </div>
+        <p class="empty-state" id="empty-state" hidden>Chưa tìm thấy chiếc bánh phù hợp. Hãy thử từ khóa khác nhé.</p>
+        <p class="error-state" id="error-state" hidden></p>
+      </section>
+
+      <footer class="site-footer" id="lien-he">
+        <p id="cau-chuyen">Bánh thủ công, nướng mới mỗi ngày.</p>
+        <a href="mailto:xinchao@mocbanh.vn">XIN CHÀO@mocbanh.vn <span>↗</span></a>
+      </footer>
+    </main>
+
+    <dialog class="cake-dialog" id="cake-dialog" aria-labelledby="dialog-title">
+      <button class="dialog-close" type="button" aria-label="Đóng">×</button>
+      <img class="dialog-image" id="dialog-image" alt="">
+      <div class="dialog-copy">
+        <span class="dialog-category" id="dialog-category"></span>
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-description"></p>
+      </div>
+    </dialog>
+
+    <dialog class="form-dialog" id="admin-dialog" aria-labelledby="admin-title">
+      <form class="editor-form" id="admin-form">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Đóng">×</button>
+        <span class="eyebrow">KHU VỰC QUẢN LÝ</span>
+        <h2 id="admin-title">Đăng nhập quản lý</h2>
+        <label for="admin-password">Mật khẩu quản lý</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+        <p class="form-error" id="admin-error" role="alert" hidden></p>
+        <button class="save-button" type="submit">Đăng nhập</button>
+      </form>
+    </dialog>
+
+    <dialog class="form-dialog" id="editor-dialog" aria-labelledby="editor-title">
+      <form class="editor-form" id="editor-form">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Đóng">×</button>
+        <span class="eyebrow">BỘ SƯU TẬP Glu Cake BÁNH</span>
+        <h2 id="editor-title">Thêm bánh mới</h2>
+        <label for="cake-name">Tên bánh</label>
+        <input id="cake-name" name="name" maxlength="100" required>
+        <label for="cake-category">Danh mục</label>
+        <input id="cake-category" name="category" list="category-options" maxlength="60" placeholder="Ví dụ: Bánh kem" required>
+        <datalist id="category-options"></datalist>
+        <label for="cake-image">Chọn ảnh từ thiết bị</label>
+        <input id="cake-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+        <input id="cake-image-url" name="imageUrl" type="hidden">
+        <small class="image-hint">JPG, PNG hoặc WebP · tối đa 5 MB</small>
+        <img class="image-preview" id="image-preview" alt="Xem trước ảnh bánh" hidden>
+        <label for="cake-ingredients">Thành phần sản phẩm</label>
+        <textarea id="cake-ingredients" name="ingredients" rows="4" maxlength="1000" placeholder="Ví dụ: bột mì, trứng, kem tươi, dâu tây..." required></textarea>
+        <p class="form-error" id="editor-error" role="alert" hidden></p>
+        <button class="save-button" id="save-button" type="submit">Lưu bánh</button>
+      </form>
+    </dialog>
+  </body>
+</html>
