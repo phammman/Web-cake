@@ -2,6 +2,7 @@ const categoryFilters = document.querySelector("#category-filters");
 const galleryColumns = [...document.querySelectorAll(".gallery-column")];
 const searchForm = document.querySelector(".search-form");
 const searchInput = document.querySelector("#cake-search");
+const contactForm = document.querySelector("#contact-form");
 const countLabel = document.querySelector("#result-count");
 const emptyState = document.querySelector("#empty-state");
 const errorState = document.querySelector("#error-state");
@@ -252,6 +253,19 @@ searchForm.addEventListener("submit", (event) => {
 searchInput.addEventListener("input", () => {
   window.clearTimeout(searchTimer);
   searchTimer = window.setTimeout(loadCakes, 250);
+});
+
+contactForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const formData = new FormData(contactForm);
+  const subject = `Lời nhắn từ ${formData.get("name")}`;
+  const body = [
+    `Tên: ${formData.get("name")}`,
+    `Email: ${formData.get("email")}`,
+    "",
+    formData.get("message")
+  ].join("\n");
+  window.location.href = `mailto:xinchao@mocbanh.vn?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 });
 
 document.querySelector(".dialog-close").addEventListener("click", () => cakeDialog.close());

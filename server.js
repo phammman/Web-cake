@@ -788,7 +788,7 @@ if (require.main === module) {
   connectDB()
     .then(() => {
       app.listen(port, () => {
-        console.log(`Mộc Bánh đang chạy tại http://localhost:${port}`);
+        console.log(`Glu Cake đang chạy tại http://localhost:${port}`);
       });
     })
     .catch((error) => {
