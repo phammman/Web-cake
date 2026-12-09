@@ -24,6 +24,7 @@ const imagePreview = document.querySelector("#image-preview");
 let activeCategory = "all";
 let requestNumber = 0;
 let cakeDialogScrollY = null;
+const dialogScrollPositions = new WeakMap();
 let manageMode = false;
 let editingCakeId = null;
 let searchTimer;
@@ -100,6 +101,29 @@ function restoreCakeDialogScrollPosition() {
 function handleCakeDialogClose() {
   restoreCakeDialogScrollPosition();
   cakeDialogScrollY = null;
+}
+
+function openCenteredDialog(dialog) {
+  if (!dialog.open) {
+    dialogScrollPositions.set(dialog, window.scrollY);
+    dialog.showModal();
+    window.scrollTo({ top: dialogScrollPositions.get(dialog), left: 0, behavior: "auto" });
+  }
+}
+
+function restoreDialogScroll(dialog) {
+  const scrollY = dialogScrollPositions.get(dialog);
+  if (typeof scrollY !== "number") return;
+
+  const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+  document.documentElement.style.scrollBehavior = "auto";
+  window.scrollTo(0, scrollY);
+  document.documentElement.style.scrollBehavior = previousScrollBehavior;
+  dialogScrollPositions.delete(dialog);
+}
+
+function closeCenteredDialog(dialog) {
+  if (dialog.open) dialog.close();
 }
 
 function createCakeCard(cake) {
@@ -196,7 +220,7 @@ function openEditor(cake = null) {
     editorForm.elements.namedItem("ingredients").value = cake.ingredients || cake.description || "";
     setImagePreview(cake.imageUrl);
   }
-  editorDialog.showModal();
+  openCenteredDialog(editorDialog);
 }
 
 async function deleteCake(cake) {
@@ -320,7 +344,7 @@ manageButton.addEventListener("click", async () => {
 
   adminForm.reset();
   document.querySelector("#admin-error").hidden = true;
-  adminDialog.showModal();
+  openCenteredDialog(adminDialog);
   adminPasswordInput.focus();
 });
 
@@ -424,7 +448,14 @@ imagePreview.addEventListener("error", () => {
 editorDialog.addEventListener("close", clearImagePreview);
 
 document.querySelectorAll("[data-close-dialog]").forEach((button) => {
-  button.addEventListener("click", () => button.closest("dialog").close());
+  button.addEventListener("click", () => closeCenteredDialog(button.closest("dialog")));
+});
+
+[adminDialog, editorDialog].forEach((dialog) => {
+  dialog.addEventListener("close", () => restoreDialogScroll(dialog));
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) closeCenteredDialog(dialog);
+  });
 });
 
 async function initialize() {

@@ -14,7 +14,10 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
 
 body {
   margin: 0;
@@ -465,18 +468,27 @@ h1 em { color: #77766d; font-weight: 500; }
 }
 
 .form-dialog {
-  position: relative;
-  width: min(460px, calc(100% - 32px));
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(460px, calc(100vw - 32px));
   max-width: none;
-  max-height: calc(100% - 32px);
+  max-height: calc(100vh - 32px);
+  margin: 0;
   padding: 0;
   overflow: auto;
+  overscroll-behavior: contain;
+  transform: translate(-50%, -50%);
   border: 0;
   background: var(--paper);
   box-shadow: 0 22px 80px rgba(0, 0, 0, .24);
 }
 
 .form-dialog::backdrop { background: rgba(28, 27, 24, .62); }
+
+@supports (height: 100dvh) {
+  .form-dialog { max-height: calc(100dvh - 32px); }
+}
 
 .editor-form {
   display: flex;
@@ -569,6 +581,9 @@ h1 em { color: #77766d; font-weight: 500; }
   .dialog-image { max-height: 45vh; }
   .dialog-copy { padding: 17px 18px 20px; }
   .dialog-copy h2 { font-size: 23px; }
+  .form-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
+  .editor-form { padding: 24px 18px 20px; }
+  .editor-form h2 { padding-right: 38px; font-size: 22px; }
   .contact-section { margin: 42px 0 0; padding: 28px 22px; grid-template-columns: 1fr; gap: 25px; }
   .contact-intro h2 { font-size: 32px; }
   .site-footer { margin-top: 25px; min-height: 78px; gap: 12px; }
