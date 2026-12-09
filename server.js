@@ -180,9 +180,10 @@ app.use((req, res, next) => {
 
 // Localhost sử dụng express.static.
 // Trên Vercel, file trong public/ được Vercel phục vụ qua CDN.
-if (!process.env.VERCEL) {
-  app.use(express.static(path.join(__dirname, "public")));
-}
+// if (!process.env.VERCEL) {
+//   app.use(express.static(path.join(__dirname, "public")));
+// }
+app.use(express.static(path.join(__dirname, "public")));
 
 app.use(express.json({ limit: "16kb" }));
 
