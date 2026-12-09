@@ -23,6 +23,7 @@ const imageUrlInput = document.querySelector("#cake-image-url");
 const imagePreview = document.querySelector("#image-preview");
 let activeCategory = "all";
 let requestNumber = 0;
+let cakeDialogScrollY = null;
 let manageMode = false;
 let editingCakeId = null;
 let searchTimer;
@@ -81,7 +82,24 @@ function showCake(cake) {
   document.querySelector("#dialog-category").textContent = cake.category;
   document.querySelector("#dialog-title").textContent = cake.name;
   document.querySelector("#dialog-description").textContent = cake.ingredients || cake.description || "";
+  cakeDialogScrollY = window.scrollY;
   cakeDialog.showModal();
+  restoreCakeDialogScrollPosition();
+}
+
+function restoreCakeDialogScrollPosition() {
+  if (cakeDialogScrollY === null) return;
+
+  const root = document.documentElement;
+  const previousScrollBehavior = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  window.scrollTo(0, cakeDialogScrollY);
+  root.style.scrollBehavior = previousScrollBehavior;
+}
+
+function handleCakeDialogClose() {
+  restoreCakeDialogScrollPosition();
+  cakeDialogScrollY = null;
 }
 
 function createCakeCard(cake) {
@@ -268,7 +286,8 @@ contactForm.addEventListener("submit", (event) => {
   window.location.href = `mailto:xinchao@mocbanh.vn?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 });
 
-document.querySelector(".dialog-close").addEventListener("click", () => cakeDialog.close());
+document.querySelector("#cake-dialog .dialog-close").addEventListener("click", () => cakeDialog.close());
+cakeDialog.addEventListener("close", handleCakeDialogClose);
 cakeDialog.addEventListener("click", (event) => {
   if (event.target === cakeDialog) cakeDialog.close();
 });

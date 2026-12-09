@@ -423,12 +423,17 @@ h1 em { color: #77766d; font-weight: 500; }
 .contact-form-note { margin: 2px 0 0; color: var(--muted); font-size: 9px; }
 
 .cake-dialog {
-  position: relative;
-  width: min(780px, calc(100% - 32px));
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(780px, calc(100vw - 32px));
   max-width: none;
-  max-height: calc(100% - 32px);
+  max-height: calc(100vh - 32px);
+  margin: 0;
   padding: 0;
   overflow: auto;
+  overscroll-behavior: contain;
+  transform: translate(-50%, -50%);
   border: 0;
   background: var(--paper);
   box-shadow: 0 22px 80px rgba(0, 0, 0, .24);
@@ -439,6 +444,10 @@ h1 em { color: #77766d; font-weight: 500; }
 .dialog-copy { padding: 22px 28px 28px; }
 .dialog-copy h2 { margin: 7px 0; font: 500 26px "Playfair Display", Georgia, serif; }
 .dialog-copy p { margin: 0; color: #74726c; font-size: 13px; line-height: 1.65; }
+
+@supports (height: 100dvh) {
+  .cake-dialog { max-height: calc(100dvh - 32px); }
+}
 
 .dialog-close {
   position: absolute;
@@ -557,6 +566,9 @@ h1 em { color: #77766d; font-weight: 500; }
   .cake-card.portrait { aspect-ratio: .8 / 1; }
   .cake-card-copy small { font-size: 8px; }
   .cake-card-copy strong { font-size: 13px; }
+  .dialog-image { max-height: 45vh; }
+  .dialog-copy { padding: 17px 18px 20px; }
+  .dialog-copy h2 { font-size: 23px; }
   .contact-section { margin: 42px 0 0; padding: 28px 22px; grid-template-columns: 1fr; gap: 25px; }
   .contact-intro h2 { font-size: 32px; }
   .site-footer { margin-top: 25px; min-height: 78px; gap: 12px; }
@@ -566,5 +578,9 @@ h1 em { color: #77766d; font-weight: 500; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
 }
