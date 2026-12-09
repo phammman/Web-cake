@@ -1,3 +1,4 @@
+
 {
   "name": "moc-banh-gallery",
   "version": "1.0.0",
@@ -10,6 +11,7 @@
     "dev": "nodemon server.js"
   },
   "dependencies": {
+    "cloudinary": "^2.7.0",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "mongoose": "^8.12.1",
