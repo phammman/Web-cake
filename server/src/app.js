@@ -23,7 +23,8 @@ export function createApp() {
       callback(new Error("Origin không được phép."));
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "x-admin-password"]
+    // allowedHeaders: ["Content-Type", "x-admin-password"]
+    allowedHeaders: ["Content-Type", "x-admin-password", "x-chat-key"]
   }));
   app.use(express.json({ limit: "16kb" }));
   app.use((req, res, next) => {
