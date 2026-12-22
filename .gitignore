@@ -1,3 +1,10 @@
 .env
 node_modules/
+.env
+.env.local
+dist/
+build/
+coverage/
+.DS_Store
+*.log
 public/uploads/
