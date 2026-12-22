@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { Link} from "react-router-dom"
 
 export default function LoginPage() {
+  const clientUrl = import.meta.env.VITE_CLIENT_URL || "http://localhost:5173";
   const { authenticated, login } = useAuth();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
@@ -20,7 +20,8 @@ export default function LoginPage() {
       await login(password);
       navigate("/dashboard");
     } catch (requestError) {
-      setError(requestError.response?.data?.error || "Mật khẩu quản lý không đúng.");
+      const apiError = requestError.response?.data?.error;
+      setError(typeof apiError === "string" ? apiError : apiError?.message || "Đăng nhập thất bại.");
     } finally {
       setLoading(false);
     }
@@ -36,7 +37,7 @@ export default function LoginPage() {
         {error && <p role="alert" className="admin-error">{error}</p>}
         <button type="submit" disabled={loading}>{loading ? "Đang đăng nhập..." : "Đăng nhập"}</button>
       </form>
-      <Link to="/">Trang chủ</Link>
+      <a href={clientUrl}>Quay lại trang chủ</a>
     </div>
   );
 }

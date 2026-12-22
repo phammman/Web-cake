@@ -3,7 +3,8 @@ import { storeConfig } from "../../config/storeConfig";
 import storeLogo from "../../assets/glu-cakes-logo.png";
 
 export default function Header() {
-  const adminUrl = import.meta.env.VITE_ADMIN_URL || "http://localhost:5174/login";
+  const adminBase = import.meta.env.VITE_ADMIN_URL || "http://localhost:5174";
+  const adminUrl = `${adminBase.replace(/\/+$/, "")}/login`;
 
   return (
     <header className="site-header">
@@ -22,7 +23,7 @@ export default function Header() {
       </nav>
       <div className="header-actions">
         <Link className="header-note" to="/contact">
-          <span>GIỜ MỞ CỮA</span>
+          <span>GIỜ MỞ CỬA</span>
           <small>{storeConfig.hours?.[0]?.time || "Liên hệ để biết giờ mở cửa"}</small>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="3" y="5" width="18" height="16" rx="1"></rect>
