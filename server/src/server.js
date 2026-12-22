@@ -134,7 +134,7 @@ io.on("connection", (socket) => {
   });
 });
 
-const server = httpServer.listen(port, () => {
+const server = httpServer.listen(port,"0.0.0.0", () => {
   console.log(`Glu Cake server đang chạy tại http://localhost:${port}`);
 });
 
