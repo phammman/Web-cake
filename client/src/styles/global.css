@@ -2162,6 +2162,7 @@ main:has(.home-hero) .site-footer {
 
   .home-hero-image {
     object-position: 62% center;
+    /* height:80%; */
   }
 
   .home-copy {
@@ -3815,11 +3816,14 @@ main:has(.contact-page) {
 
   .home-hero-image {
     object-position: 62% center;
+    /* height:80%; */
   }
 
   .home-copy {
     width: min(600px, 82vw);
     padding: 40px 24px 40px 32px;
+    height:80%;
+    /* padding: 10px 24px 10px 32px; */
   }
 
   .home-copy h1 {
@@ -5343,5 +5347,30 @@ main:has(.product-detail-page) {
 
   .related-products .related-menu-card .menu-card-copy h3 {
     font-size: 15px;
+  }
+}
+
+
+
+
+
+
+
+/* hero-section */
+@media (max-width: 760px) {
+  .home-hero {
+    height: auto;
+    min-height: 0;
+  }
+
+  .home-hero-image {
+    height: 100%;
+  }
+
+  .home-copy {
+    height: auto;
+    min-height: 0;
+    padding-top: 22px;
+    padding-bottom: 22px;
   }
 }
