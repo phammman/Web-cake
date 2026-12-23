@@ -49,7 +49,7 @@ export default function CakesPage() {
     .filter((cake) => categoryFilter === "all" || cake.category === categoryFilter)
     .filter((cake) => {
       const term = search.trim().toLowerCase();
-      return !term || `${cake.name} ${cake.category} ${cake.ingredients || ""}`.toLowerCase().includes(term);
+      return !term || `${cake.name} ${cake.category} ${cake.ingredients || ""} ${cake.description || ""}`.toLowerCase().includes(term);
     });
 
   return (

@@ -30,7 +30,7 @@ export const storeConfig = {
 
 export async function loadStoreSettings() {
   try {
-    const response = await fetch("/api/store-settings");
+    const response = await fetch(`${import.meta.env.VITE_API_URL || ""}/api/store-settings`);
     if (!response.ok) return storeConfig;
     const result = await response.json();
     const settings = result.data;

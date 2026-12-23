@@ -72,7 +72,7 @@ router.get("/", async (req, res, next) => {
       const pattern = new RegExp(escaped, "i");
       filter.$or = [{ name: pattern }, { category: pattern }, { ingredients: pattern }, { description: pattern }];
     }
-    const cakes = await Cake.find(filter).sort({ createdAt: -1, _id: 1 }).limit(60).lean();
+    const cakes = await Cake.find(filter).sort({ createdAt: -1, _id: 1 }).lean();
     res.json({ data: cakes, count: cakes.length });
   } catch (error) { next(error); }
 });

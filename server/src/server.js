@@ -2,6 +2,7 @@ import "dotenv/config";
 import { createServer } from "node:http";
 import { Server as SocketServer } from "socket.io";
 import { createApp } from "./app.js";
+import { getAllowedOrigins } from "./config/origins.js";
 import { connectDatabase } from "./config/database.js";
 import { configureCloudinary } from "./config/cloudinary.js";
 import ChatConversation from "./models/ChatConversation.js";
@@ -19,10 +20,7 @@ const app = createApp();
 const httpServer = createServer(app);
 const io = new SocketServer(httpServer, {
   cors: {
-    origin: [
-      process.env.CLIENT_ORIGIN || "http://localhost:5173",
-      process.env.ADMIN_ORIGIN || "http://localhost:5174"
-    ],
+    origin: getAllowedOrigins(),
     methods: ["GET", "POST"]
   }
 });
