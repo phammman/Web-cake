@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { getAllowedOrigins } from "./config/origins.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import cakeRoutes from "./routes/cakeRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
@@ -10,12 +11,7 @@ import { errorHandler } from "./middlewares/errorHandler.js";
 
 export function createApp() {
   const app = express();
-  const origins = [
-    process.env.CLIENT_ORIGIN || "http://localhost:5173",
-    process.env.ADMIN_ORIGIN || "http://localhost:5174",
-    "http://127.0.0.1:5173",
-    "http://127.0.0.1:5174"
-  ];
+  const origins = getAllowedOrigins();
 
   app.use(cors({
     origin(origin, callback) {
@@ -23,7 +19,7 @@ export function createApp() {
       callback(new Error("Origin không được phép."));
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "x-admin-password", "x-chat-key"]
+    allowedHeaders: ["Content-Type", "x-admin-password"]
   }));
   app.use(express.json({ limit: "16kb" }));
   app.use((req, res, next) => {
