@@ -2,7 +2,14 @@ import mongoose from "mongoose";
 
 const pricedOptionSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
-  price: { type: Number, required: true, min: 0, default: 0 }
+  price: { type: Number, required: true, min: 0, default: 0 },
+  sizePrices: {
+    type: [new mongoose.Schema({
+      size: { type: String, required: true, trim: true, maxlength: 100 },
+      price: { type: Number, required: true, min: 0, default: 0 }
+    }, { _id: false })],
+    default: undefined
+  }
 }, { _id: false });
 
 const quantityOptionSchema = new mongoose.Schema({

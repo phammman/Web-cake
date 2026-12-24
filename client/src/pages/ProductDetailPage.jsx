@@ -92,6 +92,10 @@ export default function ProductDetailPage() {
     return (options || []).find((option) => option.name === name);
   }
 
+  // Phụ thu theo size đang chọn, nếu không có thì dùng giá chung
+  const priceOf = (option) =>
+    option?.sizePrices?.find((entry) => entry.size === selections.size)?.price ?? (option?.price || 0);
+
   const quantityOption = findOption(product.quantityOptions, selections.quantity);
   let displayPrice = quantityOption?.price ?? (Number(product.basePrice) || 0);
   const selectedOptions = [
@@ -102,7 +106,7 @@ export default function ProductDetailPage() {
     findOption(product.heights, selections.height),
     ...selections.accessories.map((name) => findOption(product.accessories, name))
   ];
-  displayPrice += selectedOptions.reduce((total, option) => total + (option?.price || 0), 0);
+  displayPrice += selectedOptions.reduce((total, option) => total + priceOf(option), 0);
   const selectedOptionDetails = [
     ["Cốt bánh", findOption(product.cakeBases, selections.cakeBase)],
     ["Loại kem", findOption(product.creamTypes, selections.creamType)],
@@ -113,11 +117,11 @@ export default function ProductDetailPage() {
   const hasPricingData = Number(product.basePrice) > 0 ||
     (product.quantityOptions || []).some((option) => Number(option.price) > 0) ||
     [product.cakeBases, product.creamTypes, product.decorationStyles, product.sizes, product.heights, product.accessories]
-      .some((options) => (options || []).some((option) => Number(option.price) > 0));
+      .some((options) => (options || []).some((option) => Number(option.price) > 0 || option.sizePrices?.some((entry) => entry.price > 0)));
 
   const formatPrice = (value) => `${value.toLocaleString("vi-VN")}đ`;
   const withPrice = (option) =>
-    option.price > 0 ? `${option.name} (+${formatPrice(option.price)})` : option.name;
+    priceOf(option) > 0 ? `${option.name} (+${formatPrice(priceOf(option))})` : option.name;
   const accessoryText = selections.accessories
     .map((name) => findOption(product.accessories, name))
     .filter(Boolean)
@@ -227,7 +231,7 @@ export default function ProductDetailPage() {
                   {options.map((option) => (
                     <button type="button" key={option.name} className={selections[field] === option.name ? "active" : ""} onClick={() => selectField(field, option.name)}>
                       <span>{option.name}</span>
-                      {option.price > 0 && <small>+{option.price.toLocaleString("vi-VN")}đ</small>}
+                      {priceOf(option) > 0 && <small>+{priceOf(option).toLocaleString("vi-VN")}đ</small>}
                     </button>
                   ))}
                 </div>
@@ -240,7 +244,7 @@ export default function ProductDetailPage() {
                   {product.accessories.map((option) => (
                     <button type="button" key={option.name} className={selections.accessories.includes(option.name) ? "active" : ""} onClick={() => toggleAccessory(option.name)}>
                       <span>{option.name}</span>
-                      {option.price > 0 && <small>+{option.price.toLocaleString("vi-VN")}đ</small>}
+                      {priceOf(option) > 0 && <small>+{priceOf(option).toLocaleString("vi-VN")}đ</small>}
                     </button>
                   ))}
                 </div>

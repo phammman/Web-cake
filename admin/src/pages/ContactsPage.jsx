@@ -85,8 +85,8 @@ export default function ContactsPage() {
             <tbody>
               {items.map((contact, index) => (
                 <tr key={contact._id}>
-                  <td>{(pagination.page - 1) * 10 + index + 1}</td><td><strong>{contact.fullName}</strong></td><td>{contact.phone}</td><td>{contact.email || "-"}</td><td>{contact.subject}</td><td>{new Date(contact.createdAt).toLocaleString("vi-VN")}</td>
-                  <td><span className={`status-badge ${contact.status}`}>{labels[contact.status]}</span></td>
+                  <td data-label="STT">{(pagination.page - 1) * 10 + index + 1}</td><td data-label="Họ và tên"><strong>{contact.fullName}</strong></td><td data-label="Điện thoại">{contact.phone}</td><td data-label="Email">{contact.email || "-"}</td><td data-label="Chủ đề">{contact.subject}</td><td data-label="Thời gian">{new Date(contact.createdAt).toLocaleString("vi-VN")}</td>
+                  <td data-label="Trạng thái"><span className={`status-badge ${contact.status}`}>{labels[contact.status]}</span></td>
                   <td><button type="button" onClick={() => openDetail(contact)}>Xem</button><button type="button" className="danger" onClick={() => setDeleteId(contact._id)}>Xóa</button></td>
                 </tr>
               ))}

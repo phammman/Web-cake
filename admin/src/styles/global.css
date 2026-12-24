@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap");
 
 :root {
   color-scheme: light;
@@ -1417,3 +1417,93 @@ a { color: inherit; text-decoration: none; }
     grid-column: 2;
   }
 }
+
+/* Mobile: cùng phong cách với trang khách */
+.mobile-header, .chat-admin-window > header .chat-back { display: none; }
+
+@media (max-width: 760px) {
+  :root { --admin-bg: #fdf9f4; --admin-ink: #241a16; --admin-muted: #756860; --admin-line: #eadfd3; --admin-accent: #8d4a22; --admin-accent-soft: #f5ebe0; }
+  body, button, input, select, textarea { font-family: "DM Sans", sans-serif; }
+  input, select, textarea { font-size: 16px !important; }
+  .admin-shell { display: block; }
+  .admin-sidebar, .admin-header { display: none; }
+
+  .mobile-header { position: sticky; top: 0; z-index: 30; height: 128px; padding: 0 14px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-rows: 70px 58px; column-gap: 10px; align-items: center; border-bottom: 1px solid var(--admin-line); background: rgba(253, 249, 244, .97); }
+  .mobile-header::after { content: ""; position: absolute; top: 70px; right: 0; left: 0; border-top: 1px solid var(--admin-line); }
+  .mobile-brand { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: 10px; }
+  .mobile-brand img { width: 54px; height: 54px; object-fit: contain; }
+  .mobile-brand span { display: flex; flex-direction: column; gap: 3px; }
+  .mobile-brand strong, .mobile-menu-top strong { font: 600 22px "Playfair Display", Georgia, serif; }
+  .mobile-brand small { color: var(--admin-muted); font-size: 8px; font-weight: 700; letter-spacing: .2em; }
+  .mobile-icon { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; color: #57321f; cursor: pointer; }
+  .mobile-add { width: 42px; height: 42px; border: 1px solid #e7d9ca; border-radius: 2px; }
+  .mobile-header svg, .mobile-menu svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .mobile-search { min-width: 0; height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #e7d9ca; border-radius: 10px; background: #fffdfa; }
+  .mobile-search:focus-within { border-color: var(--admin-accent); }
+  .mobile-search svg { width: 18px; height: 18px; flex: none; color: #806b5a; }
+  .mobile-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; }
+
+  .mobile-menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--admin-ink); }
+  .mobile-menu::backdrop { background: rgba(37, 27, 20, .55); }
+  .mobile-menu-panel { width: min(320px, 82%); height: 100%; overflow-y: auto; background: #fdf9f4; padding-bottom: env(safe-area-inset-bottom); }
+  .mobile-menu[open] .mobile-menu-panel { animation: mobile-menu-in .25s ease-out; }
+  .mobile-menu-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 14px 20px; border-bottom: 1px solid var(--admin-line); }
+  .mobile-menu nav a { display: block; padding: 20px; border-bottom: 1px solid var(--admin-line); color: #57321f; font-size: 14px; font-weight: 700; }
+  .mobile-menu nav a.active { color: var(--admin-accent); background: var(--admin-accent-soft); box-shadow: inset 4px 0 var(--admin-accent); }
+  .mobile-logout { width: 100%; padding: 20px; border: 0; background: transparent; color: var(--admin-danger); font-weight: 700; text-align: left; }
+  body:has(.mobile-menu[open]) { overflow: hidden; }
+
+  .admin-main main { padding: 22px 14px 48px; }
+  .admin-page-heading { min-height: 0; flex-wrap: wrap; }
+  .admin-page-heading h1 { font-size: 30px; }
+  .admin-primary-link, .admin-secondary-link, .store-save-button, .cake-form-actions a, .cake-form-actions button, .category-form-actions a, .category-form-actions button { min-height: 46px; border-radius: 999px; padding-inline: 20px; font-size: 12px; }
+  .toolbar-search { display: none !important; }
+  .cake-management-toolbar { grid-template-columns: 1fr; padding: 0; border: 0; background: none; }
+
+  .admin-cake-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .admin-cake-grid article { display: flex; flex-direction: column; border-radius: 6px; }
+  .admin-cake-grid article > img { height: auto; aspect-ratio: 1; }
+  .admin-cake-grid article > div { flex: 1; display: flex; flex-direction: column; padding: 12px 10px; }
+  .admin-cake-grid h2 { font-size: 16px; }
+  .admin-cake-grid p { display: -webkit-box; min-height: 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .admin-cake-grid article > div > div { margin-top: auto; }
+  .admin-cake-grid article > div > div > * { flex: 1; min-height: 40px; }
+
+  .contact-admin-table-wrap { border: 0; background: none; }
+  .contact-admin-table, .contact-admin-table tbody, .contact-admin-table tr { display: block; }
+  .contact-admin-table thead { display: none; }
+  .contact-admin-table tr { margin-bottom: 10px; padding: 8px 14px 12px; border: 1px solid var(--admin-line); border-radius: 6px; background: white; }
+  .contact-admin-table td { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border: 0; white-space: normal; text-align: right; overflow-wrap: anywhere; }
+  .contact-admin-table td::before { content: attr(data-label); flex: none; color: var(--admin-muted); }
+  .contact-admin-table td:first-child { display: none; }
+  .contact-admin-table td:last-child button { flex: 1; min-height: 40px; }
+  .admin-pagination { justify-content: space-between; }
+
+  .chat-admin-layout { height: calc(100dvh - 260px); min-height: 400px; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .chat-conversation-list { max-height: none; border: 0; }
+  .chat-admin-window { display: none; min-height: 0; }
+  .chat-admin-layout.has-active .chat-conversation-list { display: none; }
+  .chat-admin-layout.has-active .chat-admin-window { display: grid; }
+  .chat-admin-window > header { gap: 8px; padding: 0 8px; }
+  .chat-admin-window > header .chat-back { display: block; font-size: 24px; }
+  .chat-admin-window > header div { flex: 1; }
+  .chat-admin-message { max-width: 85%; font-size: 13px; }
+}
+
+@keyframes mobile-menu-in { from { transform: translateX(-100%); } }
+
+/* Form giá bánh */
+.money-input { display: flex; align-items: center; gap: 6px; }
+.money-input input { text-align: right; font-variant-numeric: tabular-nums; }
+.po-card { margin-bottom: 10px; padding: 10px; border: 1px solid var(--admin-line); border-radius: 6px; background: white; }
+.po-head { display: flex; align-items: center; gap: 6px; }
+.po-head input { flex: 1; min-width: 0; }
+.po-head button { flex: none; width: 40px; height: 40px; border: 1px solid var(--admin-line); border-radius: 4px; background: white; cursor: pointer; }
+.po-default { color: var(--admin-accent); font-size: 11px; font-weight: 700; }
+.po-prices { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-top: 8px; }
+.cake-form-fields .po-check { flex-direction: row; align-items: center; margin-bottom: 10px; }
+.cake-form-fields .po-check input { width: 18px; min-height: 18px; }
+.po-mode, .po-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.po-mode button { flex: 1; min-height: 44px; border: 1px solid var(--admin-line); border-radius: 4px; background: white; cursor: pointer; font-weight: 700; }
+.po-mode button[aria-pressed="true"] { border-color: var(--admin-ink); background: var(--admin-ink); color: white; }
+.po-preview { margin: 0; padding: 12px; border-radius: 6px; background: var(--admin-accent-soft); font-size: 13px; line-height: 1.8; }

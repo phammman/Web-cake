@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, adminHeaders } from "../services/api";
 
 export default function CakesPage() {
@@ -9,7 +9,9 @@ export default function CakesPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const [search, setSearch] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("search") || "";
+  const setSearch = (value) => setSearchParams(value ? { search: value } : {}, { replace: true });
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   async function load() {
@@ -61,7 +63,7 @@ export default function CakesPage() {
       {message && <p className="admin-message" role="status">{message}</p>}
       {error && <p className="admin-error" role="alert">{error}</p>}
       <div className="cake-management-toolbar">
-        <label>Tìm sản phẩm<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tên hoặc thành phần..." /></label>
+        <label className="toolbar-search">Tìm sản phẩm<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tên hoặc thành phần..." /></label>
         <label>Danh mục<select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
           <option value="all">Tất cả danh mục</option>
           {categories.map((category) => <option key={category} value={category}>{category}</option>)}

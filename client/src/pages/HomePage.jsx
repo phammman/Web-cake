@@ -86,7 +86,7 @@ export default function HomePage() {
           <h1 id="home-title">Vị ngọt thanh,<br /><em>nướng mới</em></h1>
           <p>Tại {storeConfig.name}, mỗi chiếc bánh được chăm chút thủ công từ nguyên liệu tinh tuyển và bột mì tự nhiên.</p>
           <div className="home-actions">
-            <Link className="primary-link" to="/collection">Khám phá thực đơn <span aria-hidden="true">→</span></Link>
+            <Link className="primary-link" to="/collection">Khám phá thực đơn <span aria-hidden="true"><svg className="link-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" /></svg></span></Link>
             <Link className="text-link" to="/contact">Về cửa hàng</Link>
           </div>
         </div>

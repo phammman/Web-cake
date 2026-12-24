@@ -19,7 +19,13 @@ function parseJsonOptions(value, fallback = []) {
 function cleanPricedOptions(value) {
   return parseJsonOptions(value).map((item) => ({
     name: String(item?.name || "").trim(),
-    price: Math.max(0, Number(item?.price) || 0)
+    price: Math.max(0, Number(item?.price) || 0),
+    sizePrices: Array.isArray(item?.sizePrices)
+      ? item.sizePrices.map((entry) => ({
+        size: String(entry?.size || "").trim(),
+        price: Math.max(0, Number(entry?.price) || 0)
+      })).filter((entry) => entry.size)
+      : undefined
   })).filter((item) => item.name);
 }
 function cleanQuantityOptions(value) {

@@ -18,7 +18,7 @@ function createChatKey() {
 
 function HeadsetIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg viewBox="0 0.5 24 24" fill="none" aria-hidden="true">
       <path d="M4 13v-2a8 8 0 0 1 16 0v2" />
       <path d="M4 12H3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v-7Zm16 0h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2v-7Z" />
       <path d="M18 19a6 6 0 0 1-6 3h-1" />
@@ -225,7 +225,7 @@ export default function FloatingContactButtons() {
               aria-expanded={isContactOpen}
               aria-controls="floating-contact-card"
             >
-              {isContactOpen ? <span className="floating-contact-close" aria-hidden="true">×</span> : <HeadsetIcon />}
+              {isContactOpen ? <svg className="floating-contact-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg> : <HeadsetIcon />}
             </button>
           </aside>
         </>

@@ -84,7 +84,7 @@ export default function ChatPage() {
         <div><span className="eyebrow">HỖ TRỢ TRỰC TUYẾN</span><h1>Quản lý trò chuyện</h1></div>
       </div>
       {error && <p className="admin-error" role="alert">{error}</p>}
-      <div className="chat-admin-layout">
+      <div className={`chat-admin-layout ${activeConversation ? "has-active" : ""}`}>
         <aside className="chat-conversation-list">
           <div className="chat-conversation-heading"><strong>Cuộc trò chuyện</strong><span>{conversations.length}</span></div>
           {conversations.length === 0 && <p className="admin-empty">Chưa có hội thoại.</p>}
@@ -103,6 +103,7 @@ export default function ChatPage() {
           {activeConversation ? (
             <>
               <header>
+                <button type="button" className="chat-back" aria-label="Quay lại danh sách" onClick={() => { setActiveId(null); setActiveConversation(null); setMessages([]); }}>‹</button>
                 <div><strong>{activeConversation.customerName}</strong><span>{activeConversation.status === "resolved" ? "Đã xử lý" : "Đang hỗ trợ"}</span></div>
                 {activeConversation.status !== "resolved" && <button type="button" onClick={resolveConversation}>Đánh dấu đã xử lý</button>}
               </header>

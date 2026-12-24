@@ -1,25 +1,38 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../services/api";
 
 export default function CollectionPage() {
   const [categories, setCategories] = useState(["Tất cả"]);
-  const [activeCategory, setActiveCategory] = useState("all");
-  const [search, setSearch] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeCategory = searchParams.get("category") || "all";
+  const search = searchParams.get("search") || "";
+  const searchRef = useRef(null);
+  const latestRequest = useRef(0);
   const [cakes, setCakes] = useState([]);
   const [error, setError] = useState("");
 
-  async function loadCakes(category = activeCategory, term = search) {
+  async function loadCakes() {
+    const requestId = ++latestRequest.current;
     try {
       setError("");
       const params = {};
-      if (category !== "all") params.category = category;
-      if (term.trim()) params.search = term.trim();
+      if (activeCategory !== "all") params.category = activeCategory;
+      if (search.trim()) params.search = search.trim();
       const response = await api.get("/cakes", { params });
-      setCakes(response.data.data || []);
+      if (requestId === latestRequest.current) setCakes(response.data.data || []);
     } catch (requestError) {
-      setError(requestError.response?.data?.error || "Không thể tải danh sách bánh.");
+      if (requestId === latestRequest.current) {
+        setError(requestError.response?.data?.error || "Không thể tải danh sách bánh.");
+      }
     }
+  }
+
+  function updateFilter(key, value, options) {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next, options);
   }
 
   useEffect(() => {
@@ -31,14 +44,16 @@ export default function CollectionPage() {
     }).catch(() => setCategories(["Tất cả"]));
   }, []);
 
+  // Đổi danh mục thì tải ngay, gõ tìm kiếm thì chờ 250ms
+  const previousSearch = useRef(search);
   useEffect(() => {
-    loadCakes();
-  }, [activeCategory]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => loadCakes(activeCategory, search), 250);
+    const delay = previousSearch.current === search ? 0 : 250;
+    previousSearch.current = search;
+    const timer = window.setTimeout(loadCakes, delay);
+    const input = searchRef.current;
+    if (input && document.activeElement !== input) input.value = search;
     return () => window.clearTimeout(timer);
-  }, [search]);
+  }, [activeCategory, search]);
 
   return (
     <section className="collection-section" id="bo-suu-tap" aria-labelledby="collection-title">
@@ -52,12 +67,15 @@ export default function CollectionPage() {
           <span className="eyebrow">BÁNH THỦ CÔNG · TƯƠI MỚI MỖI NGÀY</span>
           <h1 id="collection-title">Thực đơn cửa hàng</h1>
           <p className="collection-intro">Chọn danh mục để khám phá các dòng bánh kem, bánh ngọt và bánh mì nướng thủ công.</p>
+          <p className="collection-current" role="status">
+            Đang xem: <strong>{activeCategory === "all" ? "Tất cả" : activeCategory}</strong>
+          </p>
         </div>
       </div>
       <div className="filter-row">
         <div className="filters" role="group" aria-label="Lọc theo danh mục">
           {categories.map((category, index) => (
-            <button key={`${category}-${index}`} type="button" className={`filter-button ${category === (activeCategory === "all" ? "Tất cả" : activeCategory) ? "active" : ""}`} aria-pressed={category === (activeCategory === "all" ? "Tất cả" : activeCategory)} onClick={() => setActiveCategory(category === "Tất cả" ? "all" : category)}>
+            <button key={`${category}-${index}`} type="button" className={`filter-button ${category === (activeCategory === "all" ? "Tất cả" : activeCategory) ? "active" : ""}`} aria-pressed={category === (activeCategory === "all" ? "Tất cả" : activeCategory)} onClick={() => updateFilter("category", category === "Tất cả" ? "" : category)}>
               {String(category)}
             </button>
           ))}
@@ -65,7 +83,7 @@ export default function CollectionPage() {
       </div>
       <form className="menu-search-form" role="search" onSubmit={(event) => { event.preventDefault(); loadCakes(); }}>
         <label className="sr-only" htmlFor="cake-search">Tìm loại bánh</label>
-        <input id="cake-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tìm tên bánh..." />
+        <input id="cake-search" type="search" ref={searchRef} defaultValue={search} onChange={(event) => updateFilter("search", event.target.value, { replace: true })} placeholder="Tìm tên bánh..." />
         <button type="submit" aria-label="Tìm kiếm">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
         </button>
