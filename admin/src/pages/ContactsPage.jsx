@@ -1,3 +1,4 @@
+import { useRealtime } from "../services/realtime";
 import { useEffect, useState } from "react";
 import { api, adminHeaders } from "../services/api";
 
@@ -16,9 +17,11 @@ export default function ContactsPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
 
-  async function load(page = pagination.page) {
-    setLoading(true);
-    setMessage("");
+  async function load(page = pagination.page, silent = false) {
+    if (!silent) {
+      setLoading(true);
+      setMessage("");
+    }
     try {
       const params = { page, limit: 10, search, status };
       if (from) params.from = from;
@@ -36,6 +39,8 @@ export default function ContactsPage() {
   }
 
   useEffect(() => { const timer = setTimeout(() => load(1), 250); return () => clearTimeout(timer); }, [search, status, from, to]);
+
+  useRealtime(["contacts"], () => load(pagination.page, true));
 
   async function openDetail(contact) {
     try {

@@ -88,8 +88,13 @@ export default function FloatingContactButtons() {
           transports: ["websocket", "polling"]
         });
         socketRef.current = socket;
-        socket.emit("customer:join", { conversationId: conversationData._id, chatKey }, (joinResult) => {
-          if (!joinResult?.success) setChatError(joinResult?.error || "Không thể kết nối cuộc trò chuyện.");
+        socket.on("connect", () => {
+          socket.emit("customer:join", { conversationId: conversationData._id, chatKey }, (joinResult) => {
+            if (!joinResult?.success) return setChatError(joinResult?.error || "Không thể kết nối cuộc trò chuyện.");
+            api.get(`/chat/conversations/${conversationData._id}/messages`, { headers: { "x-chat-key": chatKey } })
+              .then((response) => setMessages(response.data.data.messages || []))
+              .catch(() => {});
+          });
         });
         socket.on("chat:new-message", (message) => {
           setMessages((current) => {

@@ -1,3 +1,4 @@
+import { useRealtime } from "../services/realtime";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, adminHeaders } from "../services/api";
@@ -9,9 +10,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function loadDashboard() {
-      setLoading(true);
+    async function loadDashboard(silent) {
+      if (!silent) setLoading(true);
       setError("");
       try {
         const [cakesResponse, statsResponse, contactsResponse] = await Promise.all([
@@ -28,8 +28,9 @@ export default function DashboardPage() {
         setLoading(false);
       }
     }
-    loadDashboard();
-  }, []);
+
+  useEffect(() => { loadDashboard(); }, []);
+  useRealtime(["cakes", "contacts"], () => loadDashboard(true));
 
   return (
     <section className="admin-page dashboard-page">

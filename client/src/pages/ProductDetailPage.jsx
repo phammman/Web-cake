@@ -1,3 +1,4 @@
+import { useRealtime } from "../services/realtime";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../services/api";
@@ -83,6 +84,29 @@ export default function ProductDetailPage() {
     loadProduct();
     return () => { active = false; };
   }, [id]);
+
+  // Cập nhật giá ngay, giữ nguyên lựa chọn của khách nếu lựa chọn đó còn
+  useRealtime(["cakes"], async () => {
+    try {
+      const cake = (await api.get(`/cakes/${id}`)).data.data;
+      if (cake._id !== id) return;
+      const keep = (options, name) =>
+        options?.some((option) => option.name === name) ? name : options?.[0]?.name || "";
+      setProduct(cake);
+      setError("");
+      setSelections((current) => ({
+        cakeBase: keep(cake.cakeBases, current.cakeBase),
+        creamType: keep(cake.creamTypes, current.creamType),
+        decorationStyle: keep(cake.decorationStyles, current.decorationStyle),
+        size: keep(cake.sizes, current.size),
+        height: keep(cake.heights, current.height),
+        accessories: current.accessories.filter((name) => cake.accessories?.some((option) => option.name === name)),
+        quantity: keep(cake.quantityOptions, current.quantity)
+      }));
+    } catch (requestError) {
+      if (requestError.response?.status === 404) setError("Sản phẩm này không còn được bán.");
+    }
+  });
 
   if (loading) return <p className="detail-loading">Đang tải sản phẩm...</p>;
   if (error) return <div className="detail-error"><p>{error}</p><Link to="/collection">Quay lại bộ sưu tập</Link></div>;

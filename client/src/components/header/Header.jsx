@@ -1,3 +1,4 @@
+import { useRealtime } from "../../services/realtime";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../services/api";
@@ -35,7 +36,7 @@ export default function Header() {
     if (input && document.activeElement !== input) input.value = urlSearch;
   }, [urlSearch]);
 
-  useEffect(() => {
+  function loadCategories() {
     if (!onCollection) return;
     api.get("/categories").then((response) => {
       const names = (response.data.data || [])
@@ -43,7 +44,10 @@ export default function Header() {
         .filter(Boolean);
       setCategories([...new Set(names)]);
     }).catch(() => setCategories([]));
-  }, [onCollection]);
+  }
+
+  useEffect(() => { loadCategories(); }, [onCollection]);
+  useRealtime(["cakes", "categories"], loadCategories);
 
   const handleSearchChange = (event) => {
     if (!onCollection) return;

@@ -1,3 +1,4 @@
+import { useRealtime } from "../services/realtime";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { storeConfig } from "../config/storeConfig";
@@ -52,6 +53,13 @@ export default function HomePage() {
       document.getElementById("gioi-thieu")?.scrollIntoView({ behavior: "smooth" });
     }
   }, [location.hash]);
+
+  useRealtime(["cakes"], () => {
+    api.get("/cakes").then((response) => {
+      setCakes((response.data.data || []).slice(0, 8));
+      setProductsError("");
+    }).catch(() => {});
+  });
 
   useEffect(() => {
     let active = true;

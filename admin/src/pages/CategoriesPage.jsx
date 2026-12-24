@@ -1,3 +1,4 @@
+import { useRealtime } from "../services/realtime";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, adminHeaders } from "../services/api";
@@ -19,6 +20,7 @@ export default function CategoriesPage() {
   }
 
   useEffect(() => { load(); }, []);
+  useRealtime(["cakes", "categories"], load);
 
   async function removeCategory() {
     if (!deleteTarget) return;

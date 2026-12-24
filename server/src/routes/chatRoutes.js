@@ -80,6 +80,9 @@ router.post("/conversations/:id/messages", async (req, res) => {
   });
   conversation.lastMessageAt = message.createdAt;
   await conversation.save();
+  const io = req.app.get("io");
+  io?.to(`conversation:${conversation._id}`).emit("chat:new-message", message);
+  io?.to("staff").emit("chat:conversation-updated", { conversationId: conversation._id });
   res.status(201).json({ success: true, data: message });
 });
 
@@ -128,6 +131,9 @@ router.post("/admin/conversations/:id/messages", requireAdmin, async (req, res) 
   });
   conversation.lastMessageAt = message.createdAt;
   await conversation.save();
+  const io = req.app.get("io");
+  io?.to(`conversation:${conversation._id}`).emit("chat:new-message", message);
+  io?.to("staff").emit("chat:conversation-updated", { conversationId: conversation._id });
   res.status(201).json({ success: true, data: message });
 });
 

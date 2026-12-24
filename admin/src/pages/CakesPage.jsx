@@ -1,3 +1,4 @@
+import { useRealtime } from "../services/realtime";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, adminHeaders } from "../services/api";
@@ -14,8 +15,8 @@ export default function CakesPage() {
   const setSearch = (value) => setSearchParams(value ? { search: value } : {}, { replace: true });
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  async function load() {
-    setLoading(true);
+  async function load(silent) {
+    if (!silent) setLoading(true);
     setError("");
     try {
       const [cakeResponse, categoryResponse] = await Promise.all([
@@ -34,6 +35,7 @@ export default function CakesPage() {
   }
 
   useEffect(() => { load(); }, []);
+  useRealtime(["cakes", "categories"], () => load(true));
 
   async function removeCake() {
     if (!deleteTarget) return;

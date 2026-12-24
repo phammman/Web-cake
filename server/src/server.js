@@ -25,6 +25,8 @@ const io = new SocketServer(httpServer, {
   }
 });
 
+app.set("io", io);
+
 io.on("connection", (socket) => {
   socket.on("customer:join", async (payload, callback) => {
     try {
@@ -72,7 +74,7 @@ io.on("connection", (socket) => {
       conversation.lastMessageAt = message.createdAt;
       await conversation.save();
       io.to(`conversation:${conversation._id}`).emit("chat:new-message", message);
-      io.emit("chat:conversation-updated", { conversationId: conversation._id });
+      io.to("staff").emit("chat:conversation-updated", { conversationId: conversation._id });
       if (callback) callback({ success: true, data: message });
     } catch (error) {
       if (callback) callback({ success: false, error: "Không thể gửi tin nhắn." });
@@ -124,7 +126,7 @@ io.on("connection", (socket) => {
       conversation.lastMessageAt = message.createdAt;
       await conversation.save();
       io.to(`conversation:${conversation._id}`).emit("chat:new-message", message);
-      io.emit("chat:conversation-updated", { conversationId: conversation._id });
+      io.to("staff").emit("chat:conversation-updated", { conversationId: conversation._id });
       if (callback) callback({ success: true, data: message });
     } catch (error) {
       if (callback) callback({ success: false, error: "Không thể gửi tin nhắn." });

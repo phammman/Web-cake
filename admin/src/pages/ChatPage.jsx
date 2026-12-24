@@ -10,6 +10,7 @@ export default function ChatPage() {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const socketRef = useRef(null);
+  const activeRef = useRef(null);
   const messageEndRef = useRef(null);
 
   async function loadConversations() {
@@ -22,15 +23,30 @@ export default function ChatPage() {
   }
 
   useEffect(() => {
+    activeRef.current = activeId;
+  }, [activeId]);
+
+  useEffect(() => {
     loadConversations();
     const password = sessionStorage.getItem("adminPassword");
     const socket = io(import.meta.env.VITE_SERVER_URL || "http://127.0.0.1:5000", { transports: ["websocket", "polling"] });
     socketRef.current = socket;
-    socket.emit("staff:authenticate", { password }, (result) => {
-      if (!result?.success) setError("Phiên quản trị không đủ quyền để trò chuyện.");
+    // Chạy lại sau mỗi lần kết nối: xác thực, vào lại hội thoại và tải tin bị lỡ
+    socket.on("connect", () => {
+      socket.emit("staff:authenticate", { password }, (result) => {
+        if (!result?.success) return setError("Phiên quản trị không đủ quyền để trò chuyện.");
+        loadConversations();
+        const id = activeRef.current;
+        if (!id) return;
+        socket.emit("staff:join", { conversationId: id });
+        api.get(`/chat/admin/conversations/${id}/messages`, { headers: adminHeaders() })
+          .then((response) => { if (activeRef.current === id) setMessages(response.data.data.messages || []); })
+          .catch(() => {});
+      });
     });
     socket.on("chat:conversation-updated", loadConversations);
     socket.on("chat:new-message", (message) => {
+      if (message.conversation !== activeRef.current) return;
       setMessages((current) => {
         if (current.some((item) => item._id === message._id)) return current;
         return [...current, message];

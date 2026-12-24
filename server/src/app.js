@@ -7,6 +7,7 @@ import contactRoutes from "./routes/contactRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import storeRoutes from "./routes/storeRoutes.js";
+import { notifyChanges } from "./middlewares/notifyChanges.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 
 export function createApp() {
@@ -19,7 +20,7 @@ export function createApp() {
       callback(new Error("Origin không được phép."));
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "x-admin-password", "x-chat-key"]
+    allowedHeaders: ["Content-Type", "x-admin-password"]
   }));
   app.use(express.json({ limit: "16kb" }));
   app.use((req, res, next) => {
@@ -32,10 +33,10 @@ export function createApp() {
   });
 
   app.use("/api/admin", adminRoutes);
-  app.use("/api/cakes", cakeRoutes);
-  app.use("/api/contacts", contactRoutes);
+  app.use("/api/cakes", notifyChanges("cakes"), cakeRoutes);
+  app.use("/api/contacts", notifyChanges("contacts", { staffOnly: true }), contactRoutes);
   app.use("/api/chat", chatRoutes);
-  app.use("/api/categories", categoryRoutes);
+  app.use("/api/categories", notifyChanges("categories"), categoryRoutes);
   app.use("/api/store-settings", storeRoutes);
 
   app.use(errorHandler);

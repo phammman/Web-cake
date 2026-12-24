@@ -1,3 +1,4 @@
+import { useRealtime } from "../services/realtime";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../services/api";
@@ -35,14 +36,17 @@ export default function CollectionPage() {
     setSearchParams(next, options);
   }
 
-  useEffect(() => {
+  function loadCategories() {
     api.get("/categories").then((response) => {
       const categoryNames = (response.data.data || [])
         .map((category) => typeof category === "string" ? category : category?.name)
         .filter((category, index, names) => Boolean(category) && names.indexOf(category) === index);
       setCategories(["Tất cả", ...categoryNames]);
     }).catch(() => setCategories(["Tất cả"]));
-  }, []);
+  }
+
+  useEffect(() => { loadCategories(); }, []);
+  useRealtime(["cakes", "categories"], () => { loadCategories(); loadCakes(); });
 
   // Đổi danh mục thì tải ngay, gõ tìm kiếm thì chờ 250ms
   const previousSearch = useRef(search);
