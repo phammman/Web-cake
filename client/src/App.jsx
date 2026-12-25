@@ -5,6 +5,7 @@ import CollectionPage from "./pages/CollectionPage";
 import ContactPage from "./pages/ContactPage";
 import AboutPage from "./pages/AboutPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
+import CartPage from "./pages/CartPage";
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
         <Route path="collection" element={<CollectionPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="contact" element={<ContactPage />} />
+        <Route path="cart" element={<CartPage />} />
         <Route path="product/:id" element={<ProductDetailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

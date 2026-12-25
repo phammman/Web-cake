@@ -1,5 +1,6 @@
 import { useRealtime } from "../services/realtime";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import CakeCard from "../components/common/CakeCard";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../services/api";
 import { storeConfig } from "../config/storeConfig";
@@ -32,6 +33,10 @@ async function copyToClipboard(text) {
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const [count, setCount] = useState(1);
+  const zoomRef = useRef(null);
+  const copiedRef = useRef(null);
+  const [chatUrl, setChatUrl] = useState("");
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -52,6 +57,7 @@ export default function ProductDetailPage() {
     let active = true;
     async function loadProduct() {
       setLoading(true);
+      setCount(1);
       setError("");
       try {
         const response = await api.get(`/cakes/${id}`);
@@ -131,6 +137,7 @@ export default function ProductDetailPage() {
     ...selections.accessories.map((name) => findOption(product.accessories, name))
   ];
   displayPrice += selectedOptions.reduce((total, option) => total + priceOf(option), 0);
+  displayPrice *= count;
   const selectedOptionDetails = [
     ["Cốt bánh", findOption(product.cakeBases, selections.cakeBase)],
     ["Loại kem", findOption(product.creamTypes, selections.creamType)],
@@ -159,8 +166,8 @@ export default function ProductDetailPage() {
     product.ingredients && `Thành phần: ${product.ingredients}`,
     product.description && product.description !== product.ingredients && `Mô tả: ${product.description}`,
     quantityOption
-      ? `Số lượng: ${quantityOption.name} (${quantityOption.quantity} chiếc)`
-      : "Số lượng: 1 sản phẩm",
+      ? `Số lượng: ${count} × ${quantityOption.name} (${quantityOption.quantity} chiếc)`
+      : `Số lượng: ${count} sản phẩm`,
     ...selectedOptionDetails.map(([label, option]) => option && `${label}: ${withPrice(option)}`),
     accessoryText && `Phụ kiện: ${accessoryText}`,
     hasPricingData
@@ -207,119 +214,114 @@ export default function ProductDetailPage() {
     }
 
     setPreparingOrder(false);
-    window.location.assign(fanpageUrl);
+    setChatUrl(fanpageUrl);
+    copiedRef.current.showModal();
   }
 
+  const optionGroups = [
+    ["Cốt bánh", "cakeBase", product.cakeBases],
+    ["Loại kem", "creamType", product.creamTypes],
+    ["Phong cách trang trí", "decorationStyle", product.decorationStyles],
+    ["Size bánh", "size", product.sizes],
+    ["Chiều cao / tầng", "height", product.heights]
+  ];
+  const chip = (option, active, onClick, note) => (
+    <button type="button" key={option.name} className={active ? "active" : ""} aria-pressed={active} onClick={onClick}>
+      <span>{option.name}</span>
+      {note || (priceOf(option) > 0 && <small>+{formatPrice(priceOf(option))}</small>)}
+    </button>
+  );
+  const icon = (path) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>;
+
   return (
-    <section className="product-detail-page">
-      <nav className="breadcrumb product-breadcrumb" aria-label="Đường dẫn">
-        <Link to="/">Trang chủ</Link><span>／</span>
-        <Link to="/collection">Thực đơn</Link><span>／</span>
+    <section className="pd-page">
+      <nav className="pd-breadcrumb" aria-label="Đường dẫn">
+        <Link to="/">Trang chủ</Link><span>/</span>
+        <Link to="/collection">Sản phẩm</Link><span>/</span>
         <span aria-current="page">{product.name}</span>
       </nav>
 
-      <div className="product-detail-grid">
-        <div className="product-detail-image">
+      <div className="pd-grid">
+        <div className="pd-image">
           <img src={product.imageUrl} alt={product.imageAlt || product.name} />
+          <button type="button" aria-label="Phóng to ảnh" onClick={() => zoomRef.current.showModal()}>
+            {icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5 12 5 5M8 11h6M11 8v6")}
+          </button>
         </div>
-        <div className="product-detail-copy">
-          <span className="eyebrow">{product.category}</span>
+        <dialog ref={zoomRef} className="pd-zoom" aria-label="Ảnh phóng to" onClick={() => zoomRef.current.close()}>
+          <img src={product.imageUrl} alt={product.imageAlt || product.name} />
+          <button type="button" aria-label="Đóng">×</button>
+        </dialog>
+
+        <dialog ref={copiedRef} className="pd-copied" aria-labelledby="copied-title">
+          <span className="pd-copied-icon" aria-hidden="true">✓</span>
+          <h2 id="copied-title">Đã copy thông tin bánh!</h2>
+          <p>Hãy dán vào thanh chat với shop nhé.</p>
+          <button type="button" className="pd-order" onClick={() => { copiedRef.current.close(); window.location.assign(chatUrl); }}>
+            Mở Messenger
+          </button>
+          <button type="button" className="pd-copied-close" onClick={() => copiedRef.current.close()}>Để sau</button>
+        </dialog>
+
+        <div className="pd-info">
+          <span className="pd-badge">{product.category}</span>
           <h1>{product.name}</h1>
-          <div className="product-detail-rule"></div>
-          <p className="product-detail-description">
+          <p className={`pd-price ${hasPricingData ? "" : "is-empty"}`} aria-live="polite">
+            {hasPricingData ? formatPrice(displayPrice) : "Chưa set giá"}
+          </p>
+          <p className="pd-description">
             {product.ingredients || product.description || "Sản phẩm được chăm chút thủ công bởi Glu Cake."}
           </p>
-          <div className="product-configurator">
-            {product.quantityOptions?.length > 0 && (
-              <div className="configurator-field">
-                <label>Số lượng</label>
-                <div className="option-chips">
-                  {product.quantityOptions.map((option) => (
-                    <button type="button" key={option.name} className={selections.quantity === option.name ? "active" : ""} onClick={() => selectField("quantity", option.name)}>
-                      <span>{option.name}</span><small>{option.quantity} chiếc</small>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {[
-              ["Cốt bánh", "cakeBase", product.cakeBases],
-              ["Loại kem", "creamType", product.creamTypes],
-              ["Phong cách trang trí", "decorationStyle", product.decorationStyles],
-              ["Size bánh", "size", product.sizes],
-              ["Chiều cao / tầng", "height", product.heights]
-            ].map(([label, field, options]) => options?.length > 0 && (
-              <div className="configurator-field" key={field}>
-                <label>{label}</label>
-                <div className="option-chips">
-                  {options.map((option) => (
-                    <button type="button" key={option.name} className={selections[field] === option.name ? "active" : ""} onClick={() => selectField(field, option.name)}>
-                      <span>{option.name}</span>
-                      {priceOf(option) > 0 && <small>+{priceOf(option).toLocaleString("vi-VN")}đ</small>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-            {product.accessories?.length > 0 && (
-              <div className="configurator-field">
-                <label>Phụ kiện</label>
-                <div className="option-chips">
-                  {product.accessories.map((option) => (
-                    <button type="button" key={option.name} className={selections.accessories.includes(option.name) ? "active" : ""} onClick={() => toggleAccessory(option.name)}>
-                      <span>{option.name}</span>
-                      {priceOf(option) > 0 && <small>+{priceOf(option).toLocaleString("vi-VN")}đ</small>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-          <div className="product-detail-price">
-            <span>Giá dự kiến</span>
-            <strong>{hasPricingData ? `${displayPrice.toLocaleString("vi-VN")}đ` : "Liên hệ để biết giá"}</strong>
-          </div>
-          <div className="product-detail-actions">
-            <button
-              type="button"
-              className="primary-link order-copy-button"
-              onClick={copyOrderAndOpenMessenger}
-              disabled={preparingOrder}
-              aria-busy={preparingOrder}
-              aria-describedby={orderFeedback ? "order-copy-feedback" : undefined}
-            >
-              {preparingOrder ? "Đang sao chép..." : "Copy đơn và đặt qua Messenger"}
+
+          {product.quantityOptions?.length > 0 && (
+            <fieldset className="pd-chips">
+              <legend>Gói số lượng</legend>
+              {product.quantityOptions.map((option) => chip(option, selections.quantity === option.name, () => selectField("quantity", option.name), <small>{option.quantity} chiếc</small>))}
+            </fieldset>
+          )}
+          {optionGroups.map(([label, field, options]) => options?.length > 0 && (
+            <fieldset className="pd-chips" key={field}>
+              <legend>{label}</legend>
+              {options.map((option) => chip(option, selections[field] === option.name, () => selectField(field, option.name)))}
+            </fieldset>
+          ))}
+          {product.accessories?.length > 0 && (
+            <fieldset className="pd-chips">
+              <legend>Phụ kiện</legend>
+              {product.accessories.map((option) => chip(option, selections.accessories.includes(option.name), () => toggleAccessory(option.name)))}
+            </fieldset>
+          )}
+
+          <div className="pd-actions">
+            <div className="pd-stepper" role="group" aria-label="Số lượng">
+              <button type="button" aria-label="Giảm số lượng" disabled={count <= 1} onClick={() => setCount(count - 1)}>−</button>
+              <output>{count}</output>
+              <button type="button" aria-label="Tăng số lượng" disabled={count >= 99} onClick={() => setCount(count + 1)}>+</button>
+            </div>
+            <button type="button" className="pd-order" onClick={copyOrderAndOpenMessenger} disabled={preparingOrder} aria-busy={preparingOrder}>
+              {icon("M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01")}
+              {preparingOrder ? "Đang sao chép..." : "Đặt bánh qua Messenger"}
             </button>
-            <Link className="text-link" to="/collection">Xem bộ sưu tập</Link>
-            {orderFeedback && (
-              <p
-                id="order-copy-feedback"
-                className={`order-copy-feedback ${orderFeedback.type === "error" ? "is-error" : ""}`}
-                role={orderFeedback.type === "error" ? "alert" : "status"}
-              >
-                {orderFeedback.message}
-              </p>
-            )}
           </div>
+          {orderFeedback && (
+            <p className={`pd-feedback ${orderFeedback.type === "error" ? "is-error" : ""}`} role={orderFeedback.type === "error" ? "alert" : "status"}>
+              {orderFeedback.message}
+            </p>
+          )}
+
+          <ul className="pd-promises">
+            <li>{icon("M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14 7 21l5-3 5 3-1.5-7")}<span>Cam kết<br />Chất lượng</span></li>
+            <li>{icon("M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19h.01M17 19h.01")}<span>Bánh thủ công<br />Làm mới mỗi ngày</span></li>
+            <li>{icon("M4 14v-2a8 8 0 0 1 16 0v2M4 13h3v6H4zM17 13h3v6h-3z")}<span>Tư vấn<br />qua Messenger</span></li>
+          </ul>
         </div>
       </div>
 
       {related.length > 0 && (
-        <section className="related-products" aria-labelledby="related-title">
-          <span className="eyebrow">CÓ THỂ BẠN THÍCH</span>
+        <section className="related-gallery" aria-labelledby="related-title">
           <h2 id="related-title">Sản phẩm cùng danh mục</h2>
-          <div className="related-products-grid">
-            {related.map((item) => (
-              <Link key={item._id} className="menu-card related-menu-card" to={`/product/${item._id}`}>
-                <div className="menu-card-image">
-                  <img src={item.imageUrl} alt={item.imageAlt || item.name} loading="lazy" />
-                </div>
-                <div className="menu-card-copy">
-                  <h3>{item.name}</h3>
-                  <p>{item.ingredients || item.description || "Thưởng thức chiếc bánh thủ công được làm mới mỗi ngày."}</p>
-                </div>
-              </Link>
-            ))}
+          <div className="menu-gallery">
+            {related.map((item) => <CakeCard key={item._id} cake={item} />)}
           </div>
         </section>
       )}

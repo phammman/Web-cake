@@ -1,3 +1,4 @@
+import CakeCard from "../components/common/CakeCard";
 import { useRealtime } from "../services/realtime";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -135,24 +136,10 @@ export default function HomePage() {
         )}
 
         {!productsLoading && !productsError && cakes.length > 0 && (
-          <div className="home-products-grid">
-            {cakes.map((cake) => (
-              <Link
-                key={cake._id}
-                className="menu-card home-product-card"
-                to={`/product/${cake._id}`}
-                aria-label={`${cake.name}, danh mục ${cake.category}`}
-              >
-                <div className="menu-card-image home-product-image">
-                  <img src={cake.imageUrl} alt={cake.imageAlt || cake.name} loading="lazy" />
-                </div>
-                <div className="menu-card-copy home-product-copy">
-                  <span className="home-product-category">{cake.category}</span>
-                  <h3>{cake.name}</h3>
-                  <p>{cake.ingredients || cake.description || "Thưởng thức chiếc bánh thủ công được làm mới mỗi ngày."}</p>
-                </div>
-              </Link>
-            ))}
+          <div className="home-gallery">
+            <div className="menu-gallery">
+              {cakes.map((cake) => <CakeCard key={cake._id} cake={cake} />)}
+            </div>
           </div>
         )}
       </section>

@@ -1,4 +1,5 @@
 import { useRealtime } from "../../services/realtime";
+import { useCart } from "../../context/CartContext";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../services/api";
@@ -14,6 +15,7 @@ const navItems = [
 
 export default function Header() {
   const menuRef = useRef(null);
+  const { count } = useCart();
   const searchRef = useRef(null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -118,17 +120,23 @@ export default function Header() {
             defaultValue={urlSearch}
             onChange={handleSearchChange}
             aria-label="Tìm kiếm sản phẩm"
-            placeholder="Tìm kiếm sản phẩm..."
+            placeholder="Tìm bánh..."
           />
         </form>
         <div className="header-actions">
           <Link className="header-note" to="/contact">
-            <span>GIỜ MỞ CỮA</span>
+            <span>GIỜ MỞ CỬA</span>
             <small>{storeConfig.hours?.[0]?.time || "Liên hệ để biết giờ mở cửa"}</small>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="5" width="18" height="16" rx="1"></rect>
               <path d="M7 3v4M17 3v4M3 9h18"></path>
             </svg>
+          </Link>
+          <Link className="cart-icon" to="/cart" aria-label={`Giỏ hàng, ${count} sản phẩm`} title="Giỏ hàng">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 4h2.2l2.3 11h10.2L20 7.5H6M9.5 20h.01M17 20h.01"></path>
+            </svg>
+            {count > 0 && <span className="cart-badge" aria-hidden="true">{count > 99 ? "99+" : count}</span>}
           </Link>
           <a
             className="admin-login-icon"
