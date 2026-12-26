@@ -1,0 +1,110 @@
+/* Giao diện quản trị: trung tính, tương phản rõ */
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap");
+
+:root {
+  --admin-bg: #f6f7f9;
+  --admin-panel: #ffffff;
+  --admin-ink: #111827;
+  --admin-muted: #5b6472;
+  --admin-line: #e5e7eb;
+  --admin-accent: #2563eb;
+  --admin-accent-soft: #eff4ff;
+  --admin-sidebar: #ffffff;
+  --admin-danger: #c0362c;
+  --admin-success: #15803d;
+}
+
+body, button, input, select, textarea,
+.admin-shell h1, .admin-shell h2, .admin-shell h3, .admin-shell strong,
+.admin-login h1, .mobile-menu strong {
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: normal;
+}
+body { font-size: 14px; line-height: 1.5; background: var(--admin-bg); color: var(--admin-ink); }
+
+.admin-sidebar { border-right: 1px solid var(--admin-line); color: var(--admin-ink); }
+.admin-sidebar h1 { display: flex; align-items: center; gap: 10px; color: var(--admin-ink); font-size: 18px; font-weight: 700; }
+.admin-sidebar h1 img { width: 36px; height: 36px; }
+.admin-sidebar nav a, .mobile-menu nav a {
+  display: flex; align-items: center; gap: 12px;
+  color: #374151; font-size: 14px; font-weight: 500; text-transform: none;
+}
+.admin-sidebar nav a { padding: 10px 12px; border-radius: 8px; }
+.admin-sidebar nav a:hover { background: #f3f4f6; color: var(--admin-ink); }
+.admin-sidebar nav a.active, .mobile-menu nav a.active { background: var(--admin-accent-soft); color: var(--admin-accent); font-weight: 600; box-shadow: none; }
+.nav-icon { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.admin-sidebar > button { border: 1px solid var(--admin-line); border-radius: 8px; background: #fff; color: #374151; font-size: 14px; }
+.admin-sidebar > button:hover { border-color: var(--admin-danger); color: var(--admin-danger); }
+
+.admin-header { background: #fff; border-bottom: 1px solid var(--admin-line); }
+.admin-header strong { font-size: 15px; font-weight: 600; }
+.admin-page h1 { font-size: 24px; font-weight: 700; line-height: 1.3; }
+.admin-page h2 { font-size: 16px; font-weight: 600; }
+.admin-page .eyebrow { display: none; }
+
+.dashboard-stats article, .dashboard-panel, .contact-stats article, .admin-modal, .po-card,
+.admin-cake-grid article, .contact-admin-table-wrap, .category-table, .cake-option-group,
+.cake-form-fields, .store-settings-form fieldset, .chat-conversation-list, .chat-admin-window, .admin-login form {
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, .04);
+}
+.dashboard-stats span, .contact-stats span { color: var(--admin-muted); font-size: 13px; font-weight: 500; }
+.dashboard-stats strong { font-size: 30px; font-weight: 700; }
+.admin-shell small { font-size: 12px; }
+.admin-shell label, .admin-shell legend { font-size: 13px; font-weight: 600; color: #374151; }
+.admin-shell th { font-size: 12px; font-weight: 600; color: var(--admin-muted); background: #f9fafb; }
+.admin-shell td { font-size: 14px; }
+
+.admin-shell input:not([type="checkbox"]):not([type="radio"]), .admin-shell select, .admin-shell textarea, .admin-login input {
+  border-radius: 8px; border-color: #d1d5db; font-size: 14px;
+}
+.admin-shell .mobile-search input { border: 0; }
+.admin-shell input:focus-visible, .admin-shell select:focus-visible, .admin-shell textarea:focus-visible,
+.admin-shell button:focus-visible, .admin-shell a:focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 2px; }
+
+.admin-primary-link, .admin-secondary-link, .admin-card-action, .admin-shell main button, .admin-login button { border-radius: 8px; font-size: 13px; font-weight: 600; }
+.admin-primary-link, .admin-login button { background: var(--admin-accent); border-color: var(--admin-accent); color: #fff; }
+.admin-primary-link:hover, .admin-login button:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+
+@media (max-width: 760px) {
+  .mobile-header, .mobile-menu-panel { background: #fff; }
+  .mobile-header { border-bottom: 1px solid var(--admin-line); }
+  .mobile-brand strong, .mobile-brand small, .mobile-menu-top strong { color: var(--admin-ink); }
+  .mobile-brand small { color: var(--admin-muted); font-size: 10px; }
+  .mobile-icon { color: var(--admin-ink); }
+  .mobile-search { border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
+  .admin-shell input:not([type="checkbox"]):not([type="radio"]), .admin-shell select, .admin-shell textarea { font-size: 16px; }
+  .mobile-menu nav a { min-height: 50px; padding: 12px 20px; border-bottom: 1px solid var(--admin-line); }
+  .mobile-logout { color: var(--admin-danger); }
+  .admin-page h1 { font-size: 20px; }
+}
+.mobile-header .mobile-add { border-color: #d1d5db; border-radius: 8px; }
+
+/* ===== Màu thanh menu (máy tính và điện thoại): đổi 4 dòng dưới ===== */
+:root {
+  --menu-bg: #0f1e36;     /* nền xanh đen */
+  --menu-text: #e2e8f0;   /* chữ */
+  --menu-hover: #1b2f50;  /* khi rê chuột */
+  --menu-active: #2563eb; /* mục đang chọn */
+}
+
+.admin-shell .admin-sidebar,
+.admin-shell .mobile-menu-panel { background: var(--menu-bg); border-color: var(--menu-bg); color: var(--menu-text); }
+
+.admin-shell .admin-sidebar h1,
+.admin-shell .mobile-menu-top strong,
+.admin-shell .mobile-menu-top .mobile-icon { color: #fff; }
+.admin-shell .admin-sidebar h1 img { border-radius: 50%; background: #fff; }
+.admin-shell .mobile-menu-top { border-color: var(--menu-hover); }
+
+.admin-shell .admin-sidebar nav a,
+.admin-shell .mobile-menu nav a { border-color: var(--menu-hover); color: var(--menu-text); }
+.admin-shell .admin-sidebar nav a:hover { background: var(--menu-hover); color: #fff; }
+.admin-shell .admin-sidebar nav a.active,
+.admin-shell .mobile-menu nav a.active { background: var(--menu-active); color: #fff; }
+
+.admin-shell .admin-sidebar > button,
+.admin-shell .mobile-logout { background: transparent; color: #fca5a5; }
+.admin-shell .admin-sidebar > button { border-color: #33476a; }
+.admin-shell .admin-sidebar > button:hover { border-color: #fca5a5; background: var(--menu-hover); color: #fecaca; }

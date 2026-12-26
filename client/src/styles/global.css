@@ -5818,3 +5818,47 @@ body:has(.mobile-menu[open]) { overflow: hidden; }
   .menu-card .menu-card-add { max-width: 100%; gap: 4px; padding-inline: 4px; font-size: 11px; }
   .menu-card-add svg { width: 14px; height: 14px; }
 }
+
+.cart-info small { color: #806b5a; overflow-wrap: anywhere; }
+/* Số lượng đứng một dòng, hai nút đặt hàng nằm dòng dưới */
+.pd-page .pd-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pd-page .pd-actions .pd-stepper { grid-column: 1 / -1; justify-self: start; }
+.pd-page .pd-actions .pd-order,
+.pd-add-cart { min-width: 0; min-height: 52px; padding: 8px 16px; line-height: 1.3; text-align: center; }
+.pd-page .pd-actions svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pd-add-cart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #713e22;
+  border-radius: 999px;
+  background: transparent;
+  color: #713e22;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pd-add-cart:hover, .pd-add-cart:focus-visible { background: #713e22; color: #fff; }
+
+/* Màn hình hẹp: mỗi nút một dòng để chữ không bị ép */
+@media (max-width: 520px), (min-width: 761px) and (max-width: 1000px) {
+  .pd-page .pd-actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Chọn sản phẩm trong giỏ hàng */
+.cart-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eadfd3; }
+.cart-toolbar label { display: flex; align-items: center; gap: 12px; font-weight: 700; cursor: pointer; }
+.cart-page input[type="checkbox"] { width: 20px; height: 20px; margin: 0; flex: 0 0 auto; accent-color: #713e22; cursor: pointer; }
+.cart-page input[type="checkbox"]:disabled { cursor: default; }
+.cart-check { display: flex; align-items: center; align-self: stretch; cursor: pointer; }
+.cart-remove:disabled { opacity: .4; cursor: default; }
+.cart-summary p { display: flex; justify-content: space-between; margin: 0; }
+.cart-summary .cart-total { font-size: 20px; }
+.cart-summary .cart-feedback { display: block; color: #9a3f2b; }
+.pd-copied .pd-order { min-height: 48px; border: 0; border-radius: 999px; background: #713e22; color: #fffaf3; font-weight: 600; cursor: pointer; }
+@media (max-width: 420px) {
+  .cart-list li { gap: 10px; }
+  .cart-thumb { width: 72px; height: 72px; }
+}

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { cardPriceValue } from "../utils/cardPrice";
+import { defaultSelections, describeSelections, selectionsExist, unitPrice } from "../utils/cardPrice";
 
 const STORAGE_KEY = "glucake-cart";
 const MAX_QUANTITY = 99;
@@ -9,19 +9,39 @@ function readCart() {
   try {
     const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
     if (!Array.isArray(saved)) return [];
-    return saved.filter((item) => item && typeof item.id === "string" && Number.isInteger(item.quantity) && item.quantity > 0);
+    return saved
+      .filter((item) => item && typeof item.id === "string" && Number.isInteger(item.quantity) && item.quantity > 0)
+      .map((item) => ({ ...item, key: item.key || item.id }));
   } catch {
     return [];
   }
 }
 
-const snapshot = (cake) => ({
-  id: cake._id,
-  name: cake.name,
-  imageUrl: cake.imageUrl,
-  price: cardPriceValue(cake),
-  unavailable: false,
-});
+// Cùng bánh, cùng lựa chọn thì gộp chung một dòng
+function lineOf(cake, selections) {
+  const chosen = { ...selections, accessories: [...selections.accessories].sort() };
+  return {
+    key: `${cake._id}:${JSON.stringify([chosen.quantity, chosen.cakeBase, chosen.creamType, chosen.decorationStyle, chosen.size, chosen.height, chosen.accessories])}`,
+    id: cake._id,
+    name: cake.name,
+    imageUrl: cake.imageUrl,
+    selections: chosen,
+    options: describeSelections(chosen),
+    price: unitPrice(cake, chosen),
+    unavailable: false,
+  };
+}
+
+function mergeLines(lines) {
+  const merged = new Map();
+  for (const line of lines) {
+    const existing = merged.get(line.key);
+    merged.set(line.key, existing
+      ? { ...line, selected: Boolean(existing.selected || line.selected), quantity: Math.min(existing.quantity + line.quantity, MAX_QUANTITY) }
+      : line);
+  }
+  return [...merged.values()];
+}
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(readCart);
@@ -48,35 +68,40 @@ export function CartProvider({ children }) {
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
-  const addItem = useCallback((cake) => update((current) => {
-    const existing = current.find((item) => item.id === cake._id);
-    if (!existing) return [...current, { ...snapshot(cake), quantity: 1 }];
-    return current.map((item) => item.id === cake._id
-      ? { ...item, ...snapshot(cake), quantity: Math.min(item.quantity + 1, MAX_QUANTITY) }
-      : item);
-  }), [update]);
+  const addItem = useCallback((cake, selections = defaultSelections(cake), quantity = 1) =>
+    update((current) => mergeLines([...current, { ...lineOf(cake, selections), quantity }])), [update]);
 
-  const setQuantity = useCallback((id, quantity) => update((current) => current.map((item) =>
-    item.id === id ? { ...item, quantity: Math.max(1, Math.min(quantity, MAX_QUANTITY)) } : item)), [update]);
+  const setQuantity = useCallback((key, quantity) => update((current) => current.map((item) =>
+    item.key === key ? { ...item, quantity: Math.max(1, Math.min(quantity, MAX_QUANTITY)) } : item)), [update]);
 
-  const removeItem = useCallback((id) => update((current) => current.filter((item) => item.id !== id)), [update]);
-  const clearCart = useCallback(() => update(() => []), [update]);
+  const removeItem = useCallback((key) => update((current) => current.filter((item) => item.key !== key)), [update]);
+  // keys: các dòng cần đổi trạng thái chọn
+  const setSelected = useCallback((keys, selected) => update((current) => current.map((item) =>
+    keys.includes(item.key) ? { ...item, selected } : item)), [update]);
+  const removeItems = useCallback((keys) => update((current) => current.filter((item) => !keys.includes(item.key))), [update]);
 
   // Cập nhật tên, ảnh, giá theo dữ liệu mới nhất của cửa hàng
-  const refreshItems = useCallback((cakes) => update((current) => current.map((item) => {
+  const refreshItems = useCallback((cakes) => update((current) => mergeLines(current.map((item) => {
     const cake = cakes.find((entry) => entry._id === item.id);
-    return cake ? { ...item, ...snapshot(cake) } : { ...item, unavailable: true };
-  })), [update]);
+    if (!cake) return { ...item, unavailable: true };
+    const selections = item.selections || defaultSelections(cake);
+    if (!selectionsExist(cake, selections)) return { ...item, unavailable: true };
+    return { ...lineOf(cake, selections), quantity: item.quantity, selected: item.selected };
+  }))), [update]);
 
   const value = useMemo(() => {
-    const available = items.filter((item) => !item.unavailable);
+    const selectable = items.filter((item) => !item.unavailable);
+    const selectedItems = selectable.filter((item) => item.selected);
     return {
       items,
       count: items.reduce((sum, item) => sum + item.quantity, 0),
-      total: available.reduce((sum, item) => sum + item.price * item.quantity, 0),
-      addItem, setQuantity, removeItem, clearCart, refreshItems,
+      selectable,
+      selectedItems,
+      selectedCount: selectedItems.reduce((sum, item) => sum + item.quantity, 0),
+      total: selectedItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+      addItem, setQuantity, removeItem, removeItems, setSelected, refreshItems,
     };
-  }, [items, addItem, setQuantity, removeItem, clearCart, refreshItems]);
+  }, [items, addItem, setQuantity, removeItem, removeItems, setSelected, refreshItems]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

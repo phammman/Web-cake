@@ -2,13 +2,14 @@ import express from "express";
 import mongoose from "mongoose";
 import Contact from "../models/Contact.js";
 import { requireAdmin } from "../middlewares/adminAuth.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 import { contactRateLimit } from "../middlewares/contactRateLimit.js";
 
 const router = express.Router();
 const subjects = ["Tư vấn sản phẩm", "Đặt bánh sinh nhật", "Đặt bánh theo yêu cầu", "Hỏi về giá sản phẩm", "Các vấn đề khác"];
 const statuses = ["pending", "processing", "resolved"];
 
-router.post("/", contactRateLimit, async (req, res) => {
+router.post("/", contactRateLimit, asyncHandler(async (req, res) => {
   const body = req.body || {};
   const fullName = typeof body.fullName === "string" ? body.fullName.trim().replace(/[^\P{C}\t\n\r]/gu, "") : "";
   const phone = typeof body.phone === "string" ? body.phone.trim() : "";
@@ -33,15 +34,15 @@ router.post("/", contactRateLimit, async (req, res) => {
     console.error("Contact create failed:", error.message);
     res.status(503).json({ success: false, error: "Không thể lưu yêu cầu lúc này." });
   }
-});
+}));
 
-router.get("/stats", requireAdmin, async (req, res) => {
+router.get("/stats", requireAdmin, asyncHandler(async (req, res) => {
   const stats = await Promise.all(statuses.map((status) => Contact.countDocuments({ status })));
   const [pending, processing, resolved] = stats;
   res.json({ success: true, data: { total: pending + processing + resolved, pending, processing, resolved } });
-});
+}));
 
-router.get("/", requireAdmin, async (req, res) => {
+router.get("/", requireAdmin, asyncHandler(async (req, res) => {
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
   const search = String(req.query.search || "").trim().slice(0, 100);
@@ -72,29 +73,29 @@ router.get("/", requireAdmin, async (req, res) => {
     Contact.countDocuments(filter)
   ]);
   res.json({ success: true, data, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
-});
+}));
 
-router.get("/:id", requireAdmin, async (req, res) => {
+router.get("/:id", requireAdmin, asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, error: "Mã liên hệ không hợp lệ." });
   const contact = await Contact.findById(req.params.id).lean();
   if (!contact) return res.status(404).json({ success: false, error: "Không tìm thấy yêu cầu liên hệ." });
   res.json({ success: true, data: contact });
-});
+}));
 
-router.patch("/:id/status", requireAdmin, async (req, res) => {
+router.patch("/:id/status", requireAdmin, asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, error: "Mã liên hệ không hợp lệ." });
   const status = req.body?.status;
   if (!statuses.includes(status)) return res.status(400).json({ success: false, error: "Trạng thái cập nhật không hợp lệ." });
   const contact = await Contact.findByIdAndUpdate(req.params.id, { status }, { new: true, runValidators: true }).lean();
   if (!contact) return res.status(404).json({ success: false, error: "Không tìm thấy yêu cầu liên hệ." });
   res.json({ success: true, message: "Đã cập nhật trạng thái.", data: contact });
-});
+}));
 
-router.delete("/:id", requireAdmin, async (req, res) => {
+router.delete("/:id", requireAdmin, asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, error: "Mã liên hệ không hợp lệ." });
   const contact = await Contact.findByIdAndDelete(req.params.id).lean();
   if (!contact) return res.status(404).json({ success: false, error: "Không tìm thấy yêu cầu liên hệ." });
   res.json({ success: true, message: "Đã xóa yêu cầu liên hệ.", data: { _id: contact._id } });
-});
+}));
 
 export default router;

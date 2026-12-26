@@ -3,9 +3,10 @@ import mongoose from "mongoose";
 import ChatConversation from "../models/ChatConversation.js";
 import ChatMessage from "../models/ChatMessage.js";
 import { requireAdmin } from "../middlewares/adminAuth.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { conversationsByIp, messagesByIp, messagesByKey } from "../utils/chatLimits.js";
 
 const router = express.Router();
-const guestWindows = new Map();
 
 function guestKey(req) {
   return String(req.headers["x-chat-key"] || "").trim();
@@ -20,11 +21,12 @@ function getGuest(req, res) {
   return key;
 }
 
-router.post("/conversations", async (req, res) => {
+router.post("/conversations", asyncHandler(async (req, res) => {
   const key = getGuest(req, res);
   if (!key) return;
   let conversation = await ChatConversation.findOne({ visitorKey: key }).select("+visitorKey");
   if (!conversation) {
+    if (!conversationsByIp.hit(req.ip)) return res.status(429).json({ success: false, error: "Bạn tạo quá nhiều hội thoại. Vui lòng thử lại sau." });
     const name = String(req.body?.customerName || "").trim().slice(0, 100);
     conversation = await ChatConversation.create({
       visitorKey: key,
@@ -35,9 +37,9 @@ router.post("/conversations", async (req, res) => {
     success: true,
     data: { _id: conversation._id, status: conversation.status, customerName: conversation.customerName }
   });
-});
+}));
 
-router.get("/conversations/:id/messages", async (req, res) => {
+router.get("/conversations/:id/messages", asyncHandler(async (req, res) => {
   const key = getGuest(req, res);
   if (!key) return;
   if (!mongoose.isValidObjectId(req.params.id)) {
@@ -49,9 +51,9 @@ router.get("/conversations/:id/messages", async (req, res) => {
   const publicConversation = conversation.toObject();
   delete publicConversation.visitorKey;
   res.json({ success: true, data: { conversation: publicConversation, messages } });
-});
+}));
 
-router.post("/conversations/:id/messages", async (req, res) => {
+router.post("/conversations/:id/messages", asyncHandler(async (req, res) => {
   const key = getGuest(req, res);
   if (!key) return;
   if (!mongoose.isValidObjectId(req.params.id)) {
@@ -60,12 +62,8 @@ router.post("/conversations/:id/messages", async (req, res) => {
   const conversation = await ChatConversation.findOne({ _id: req.params.id, visitorKey: key }).select("+visitorKey");
   if (!conversation) return res.status(404).json({ success: false, error: "Không tìm thấy hội thoại." });
 
-  const now = Date.now();
-  const window = guestWindows.get(key);
-  if (!window || now - window.startedAt >= 60000) guestWindows.set(key, { startedAt: now, count: 1 });
-  else {
-    window.count += 1;
-    if (window.count > 20) return res.status(429).json({ success: false, error: "Bạn gửi tin nhắn quá nhanh. Vui lòng thử lại sau." });
+  if (!messagesByIp.hit(req.ip) || !messagesByKey.hit(key)) {
+    return res.status(429).json({ success: false, error: "Bạn gửi tin nhắn quá nhanh. Vui lòng thử lại sau." });
   }
 
   const content = String(req.body?.content || "").trim();
@@ -84,9 +82,9 @@ router.post("/conversations/:id/messages", async (req, res) => {
   io?.to(`conversation:${conversation._id}`).emit("chat:new-message", message);
   io?.to("staff").emit("chat:conversation-updated", { conversationId: conversation._id });
   res.status(201).json({ success: true, data: message });
-});
+}));
 
-router.get("/admin/conversations", requireAdmin, async (req, res) => {
+router.get("/admin/conversations", requireAdmin, asyncHandler(async (req, res) => {
   const conversations = await ChatConversation.find().sort({ lastMessageAt: -1 }).lean();
   const ids = conversations.map((item) => item._id);
   const latest = await ChatMessage.aggregate([
@@ -99,25 +97,25 @@ router.get("/admin/conversations", requireAdmin, async (req, res) => {
     success: true,
     data: conversations.map((item) => ({ ...item, latestMessage: latestMap.get(String(item._id)) || null }))
   });
-});
+}));
 
-router.get("/admin/conversations/:id/messages", requireAdmin, async (req, res) => {
+router.get("/admin/conversations/:id/messages", requireAdmin, asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, error: "Mã hội thoại không hợp lệ." });
   const conversation = await ChatConversation.findById(req.params.id).lean();
   if (!conversation) return res.status(404).json({ success: false, error: "Không tìm thấy hội thoại." });
   const messages = await ChatMessage.find({ conversation: conversation._id }).sort({ createdAt: 1 }).lean();
   res.json({ success: true, data: { conversation, messages } });
-});
+}));
 
-router.patch("/admin/conversations/:id/status", requireAdmin, async (req, res) => {
+router.patch("/admin/conversations/:id/status", requireAdmin, asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, error: "Mã hội thoại không hợp lệ." });
   if (!["open", "resolved"].includes(req.body?.status)) return res.status(400).json({ success: false, error: "Trạng thái hội thoại không hợp lệ." });
   const conversation = await ChatConversation.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true }).lean();
   if (!conversation) return res.status(404).json({ success: false, error: "Không tìm thấy hội thoại." });
   res.json({ success: true, data: conversation });
-});
+}));
 
-router.post("/admin/conversations/:id/messages", requireAdmin, async (req, res) => {
+router.post("/admin/conversations/:id/messages", requireAdmin, asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, error: "Mã hội thoại không hợp lệ." });
   const conversation = await ChatConversation.findById(req.params.id);
   if (!conversation) return res.status(404).json({ success: false, error: "Không tìm thấy hội thoại." });
@@ -135,6 +133,6 @@ router.post("/admin/conversations/:id/messages", requireAdmin, async (req, res) 
   io?.to(`conversation:${conversation._id}`).emit("chat:new-message", message);
   io?.to("staff").emit("chat:conversation-updated", { conversationId: conversation._id });
   res.status(201).json({ success: true, data: message });
-});
+}));
 
 export default router;

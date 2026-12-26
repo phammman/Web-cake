@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { proxyHops } from "./utils/rateLimit.js";
 import { getAllowedOrigins } from "./config/origins.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import cakeRoutes from "./routes/cakeRoutes.js";
@@ -12,6 +13,7 @@ import { errorHandler } from "./middlewares/errorHandler.js";
 
 export function createApp() {
   const app = express();
+  app.set("trust proxy", proxyHops());
   const origins = getAllowedOrigins();
 
   app.use(cors({

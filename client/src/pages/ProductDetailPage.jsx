@@ -4,6 +4,7 @@ import CakeCard from "../components/common/CakeCard";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../services/api";
 import { storeConfig } from "../config/storeConfig";
+import { useCart } from "../context/CartContext";
 
 async function copyToClipboard(text) {
   if (navigator.clipboard?.writeText) {
@@ -34,6 +35,13 @@ async function copyToClipboard(text) {
 export default function ProductDetailPage() {
   const { id } = useParams();
   const [count, setCount] = useState(1);
+  const { addItem } = useCart();
+  const [addedToCart, setAddedToCart] = useState(false);
+  useEffect(() => {
+    if (!addedToCart) return undefined;
+    const timer = window.setTimeout(() => setAddedToCart(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [addedToCart]);
   const zoomRef = useRef(null);
   const copiedRef = useRef(null);
   const [chatUrl, setChatUrl] = useState("");
@@ -298,6 +306,10 @@ export default function ProductDetailPage() {
               <output>{count}</output>
               <button type="button" aria-label="Tăng số lượng" disabled={count >= 99} onClick={() => setCount(count + 1)}>+</button>
             </div>
+            <button type="button" className="pd-add-cart" onClick={() => { addItem(product, selections, count); setAddedToCart(true); }}>
+              {icon("M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01")}
+              <span aria-live="polite">{addedToCart ? "✓ Đã thêm vào giỏ" : "Thêm vào giỏ hàng"}</span>
+            </button>
             <button type="button" className="pd-order" onClick={copyOrderAndOpenMessenger} disabled={preparingOrder} aria-busy={preparingOrder}>
               {icon("M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01")}
               {preparingOrder ? "Đang sao chép..." : "Đặt bánh qua Messenger"}
